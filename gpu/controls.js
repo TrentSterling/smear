@@ -12,7 +12,7 @@ function setGuideStep(step){
 }
 try{if(!window.__smearDefaults&&localStorage.getItem('smear.controls.mode')==='cursor')fpsControl.mode='cursor';}catch{}
 const controlOverlay=document.createElement('div');controlOverlay.id='play-menu';
-controlOverlay.innerHTML='<section><small>SMEAR / 48</small><h1>Ready to make a mess?</h1><p id="play-message">Click to capture the mouse and play.</p><button id="play-resume">Enter the room</button><button id="play-cursor">Use free cursor</button><button id="play-defaults" style="margin-top:8px;background:none;color:#c8d1c8;border-color:#536461;font-size:12px">Restart with reference defaults</button></section>';
+controlOverlay.innerHTML='<section><small>SMEAR / 49</small><h1>Ready to make a mess?</h1><p id="play-message">Click to capture the mouse and play.</p><button id="play-resume">Enter the room</button><button id="play-cursor">Use free cursor</button><button id="play-defaults" style="margin-top:8px;background:none;color:#c8d1c8;border-color:#536461;font-size:12px">Restart with reference defaults</button></section>';
 document.body.appendChild(controlOverlay);$('play-defaults').onclick=()=>{const u=new URL(location.href);u.searchParams.set('defaults','1');location.href=u.href;};
 const controlStyle=document.createElement('style');controlStyle.textContent='#play-menu{position:fixed;inset:0;z-index:3;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(13,24,25,.22)}#play-menu section{pointer-events:auto;width:min(430px,calc(100vw - 32px));padding:30px;background:#1b2929;color:#eae2cd;border:1px solid #607270;box-shadow:0 18px 65px #0007}#play-menu small{letter-spacing:3px;color:#cda956;font:700 11px Arial}#play-menu h1{font-size:34px;margin:12px 0}#play-menu p{font-size:14px;line-height:1.5;color:#c8d1c8}#play-menu button{cursor:pointer;width:100%;padding:13px 15px;font:700 15px Arial;border:1px solid #ddc591;background:#ddc591;color:#172b2e}#play-menu button:disabled{opacity:.55;cursor:wait}#play-menu .play-keys{font:13px/1.9 Arial;color:#b5c1bb;margin:18px 0}#play-menu #play-cursor{font-size:12px;padding:8px;background:none;border-color:#536461;color:#c8d1c8}';document.head.appendChild(controlStyle);
 function clearPlayInput(keepPlacement=false){
@@ -25,7 +25,7 @@ function syncControlMenu(){
  const visible=!!window.__smearComputeReady&&(fpsControl.mode==='fps'||paused)&&!fpsControl.inspection&&!['playing','cursor','menu'].includes(fpsControl.phase)&&!compute?.placement&&!panel&&!runtimeProfiler.visible&&toybox.hidden;
  if(controlMenuState&&controlMenuState.visible===visible&&controlMenuState.phase===fpsControl.phase&&controlMenuState.pending===fpsControl.pending&&controlMenuState.error===fpsControl.error)return;
  controlMenuState={visible,phase:fpsControl.phase,pending:fpsControl.pending,error:fpsControl.error};
- controlOverlay.style.display=visible?'flex':'none';
+ controlOverlay.style.display=visible?'flex':'none';if(!visible&&document.getElementById('play-help-content'))document.getElementById('play-help-content').hidden=true;
  const button=$('play-resume');button.disabled=fpsControl.pending;button.textContent=fpsControl.pending?'Capturing mouse…':fpsControl.phase==='ready'?'Enter the room':'Resume';
  $('play-message').textContent=fpsControl.error||(fpsControl.phase==='ready'?'Walk up to a dummy and see what happens when you drag it across the floor.':'Paused. Your mouse is free for the menus.');
 }
@@ -71,7 +71,7 @@ function setControlMode(mode,persist=true){
  if(persist&&!window.__smearDefaults)try{localStorage.setItem('smear.controls.mode',fpsControl.mode);}catch{}
  if(fpsControl.mode==='fps'){pauseControls();}else{fpsControl.phase='playing';paused=false;unlockLook();}syncControlMenu();
 }
-$('play-resume').onclick=()=>{startAudio();if(fpsControl.mode==='cursor')setControlMode('cursor');else requestLook();};$('play-cursor').onclick=()=>setControlMode('cursor');
+$('play-resume').onclick=()=>{help.hidden=true;helpOrigin=null;startAudio();if(fpsControl.mode==='cursor')setControlMode('cursor');else requestLook();};$('play-cursor').onclick=()=>setControlMode('cursor');
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('pointerdown',e=>{
  if(e.target!==canvas&&e.target!==hud)return;canvas.focus({preventScroll:true});if(!document.pointerLockElement){mouse.x=e.clientX;mouse.y=e.clientY;}startAudio();
@@ -105,7 +105,11 @@ window.addEventListener('keydown',e=>{
  if(!toybox.hidden){if(e.code==='Escape'||(e.code==='KeyB'&&e.target!==$('toy-search'))){e.preventDefault();closeToybox();}return;}
  if(e.target.closest?.('#runtime-profile,input,textarea,select'))return;
  if(['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyC'].includes(e.code))e.preventDefault();if(e.repeat)return;startAudio();
- if(e.code==='Escape'){if(compute?.placement){cancelBuddyPlacement();notify('Placement cancelled.');return;}panel=null;if(fpsControl.mode==='fps'&&!fpsControl.inspection)pauseControls();else{clearPlayInput();unlockLook();paused=false;}return;}
+ if(compute?.ready&&!panel&&!compute.placement){
+  if(e.key==='?'||(e.code==='Slash'&&e.shiftKey)){e.preventDefault();toggleQuickHelp();return;}
+  if(e.code==='KeyM'){changeMute();return;}
+ }
+ if(e.code==='Escape'){if(!help.hidden&&controlOverlay.style.display==='flex'){toggleQuickHelp();return;}if(compute?.placement){cancelBuddyPlacement();notify('Placement cancelled.');return;}panel=null;if(fpsControl.mode==='fps'&&!fpsControl.inspection)pauseControls();else{clearPlayInput();unlockLook();paused=false;}return;}
  if(e.code==='Tab'){if(panel)openPanel(null);else toggleLook();return;}
  if(e.code==='KeyP'||e.code==='KeyL'){if(paused||document.pointerLockElement!==canvas)requestLook();else pauseControls();return;}
  if(!compute?.ready&&e.code!=='KeyC'){if(compute?.previewReady&&!paused&&['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code))keys.add(e.code);return;}
@@ -121,7 +125,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='BracketLeft')setTool((tool+13)%14);if(e.code==='BracketRight')setTool((tool+1)%14);
  if(e.code==='KeyK')swingBrawl(true);if(e.code==='KeyU')swingBrawl(false);if(e.code==='KeyG')compute.detonateCharges();if(e.code==='KeyX')compute.toggleDevice(selectedProp??-1);
  if(e.code==='KeyF')toggleFly();if(e.code==='Space')player.jump=true;
- if(e.code==='KeyT'){slow=!slow;notify(slow?'Slow motion: 0.25x | T: normal speed':'Normal speed | T: slow motion');}if(e.code==='KeyH')showHUD=!showHUD;if(e.code==='KeyV')toggleRecovery();
+ if(e.code==='KeyT'){slow=!slow;syncQuickOptions();notify(slow?'Slow motion: 0.25x | T: normal speed':'Normal speed | T: slow motion');}if(e.code==='KeyH')showHUD=!showHUD;if(e.code==='KeyV')toggleRecovery();
 });
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyY'){mouse.right=false;aimDown=false;}if(e.code==='KeyC')freeAimEnd();});
 window.addEventListener('blur',()=>{if(!fpsControl.inspection)pauseControls();else clearPlayInput();});

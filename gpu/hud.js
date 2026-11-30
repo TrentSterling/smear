@@ -1,7 +1,7 @@
 // A single quiet gameplay HUD. Actions live in the menu; machines have real switches.
 const playHUD=document.createElement('div');playHUD.id='play-hud';playHUD.hidden=true;playHUD.innerHTML='<div id="tool-readout"><div id="equipped-tool"></div><div id="weapon-ammo"></div></div><div id="play-state"></div><div id="interaction-hint"></div><div id="play-toast" role="status"></div>';document.body.appendChild(playHUD);
 const menuLinks=document.createElement('div');menuLinks.className='menu-links';
-for(const [id,title,action]of [['play-toys','Toybox',openToybox],['play-tune','Settings',()=>openPanel('tune')],['play-help','Controls',()=>{$('play-help-content').hidden=!$('play-help-content').hidden;}],['play-about','About',()=>openPanel('about')],['play-sound','Sound: on',()=>{soundOn=!soundOn;$('play-sound').textContent='Sound: '+(soundOn?'on':'off');updateScrape(0,0);} ]]){const b=document.createElement('button');b.id=id;b.textContent=title;b.onclick=action;menuLinks.append(b);}
+for(const [id,title,action]of [['play-toys','Toybox',openToybox],['play-tune','Settings',()=>openPanel('tune')],['play-help','Quick help  ?',toggleQuickHelp],['play-about','About',()=>openPanel('about')],['play-sound','Mute  M',changeMute],['play-slow','Slow motion: off',()=>{slow=!slow;syncQuickOptions();}]]){const b=document.createElement('button');b.id=id;b.textContent=title;b.onclick=action;menuLinks.append(b);}
 $('play-resume').after(menuLinks);
 const guideToggle=document.createElement('button');guideToggle.id='guide-toggle';
 guideToggle.textContent=guideStep==='done'?'Replay first steps':'Hide first steps';
@@ -24,9 +24,29 @@ function firstSteps(){
  else{title='Pick your next toy';action='Press B for tools, props and ready-made demos.';}
  hudText('guide-title',title);hudText('guide-action',action);
 }
-const help=document.createElement('div');help.id='play-help-content';help.hidden=true;help.innerHTML='<p>WASD move · Shift run · Space jump · F fly<br>Right mouse: grab with any weapon<br>Y: alternate action / pistol aim<br>Mouse wheel: change tool · B: Toybox<br>E: use machine switch · 1: grab<br>While holding: wheel moves, Q/E rotates<br>R: reload (Grab: restore buddy) · I: inspect<br>K: kick · U: shove · T: slow motion<br>Tab: free mouse / capture · Esc: pause<br>Hold C: move aim without turning<br>F3: profiler · H: hide HUD</p>';$('play-cursor').before(help);help.append($('play-cursor'),$('play-defaults'));
+const help=document.createElement('div');help.id='play-help-content';help.hidden=true;help.innerHTML='<h2>Quick help</h2><p>W A S D to move. Move the mouse to look.</p><p id="help-tool"></p><p>B opens the Toybox. Tab frees or captures the mouse.</p>';
+$('play-cursor').before(help);help.append($('play-cursor'),$('play-defaults'));
+const toolActions=['Hold left mouse on a limb. Swing and release to throw.','Hold left mouse to fire. Y aims.','Hold left mouse to pour.','Click to swing.','Click to throw.','Hold left mouse to launch.','Hold left mouse to mop. Press Y over a bucket to wring.','Hold left mouse to blow.','Hold left mouse to wash.','Hold left mouse to vacuum. Y reverses.','Hold left mouse to attract. Y launches.','Click to place a charge. G detonates.','Click to fire.','Click to launch a blade.'];
+let helpOrigin=null;
+function toggleQuickHelp(){
+ if(help.hidden){
+  helpOrigin=paused?'menu':document.pointerLockElement===canvas?'locked':fpsControl.mode==='fps'?'free':'cursor';
+  if(!paused)pauseControls();
+  help.hidden=false;hudText('help-tool',toolLibrary[tool][0]+': '+toolActions[tool]);
+ }else{
+  help.hidden=true;
+  if(helpOrigin==='locked')requestLook();else if(helpOrigin==='free')freeCursor();else if(helpOrigin==='cursor')setControlMode('cursor',false);
+  helpOrigin=null;
+ }
+}
+function syncQuickOptions(){
+ hudText('play-sound',soundOn?'Mute  M':'Unmute  M');hudText('play-slow','Slow motion: '+(slow?'on':'off'));
+ hudText('quick-keys',soundOn?'? Help   ?   M Mute':'? Help   ?   M Unmute');
+}
+function changeMute(){toggleSound();updateScrape(0,0);syncQuickOptions();}
+const quickKeys=document.createElement('div');quickKeys.id='quick-keys';playHUD.append(quickKeys);syncQuickOptions();
 controlStyle.textContent+=`#play-menu{background:#0b191a80}#play-menu section{box-sizing:border-box;width:min(390px,calc(100vw - 32px));padding:26px;max-height:calc(100vh - 40px);overflow:auto;box-shadow:none}#play-menu h1{font-size:30px;margin:10px 0}#play-menu .menu-links{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 16px;gap:6px}#play-menu .menu-links button{background:none;color:#d9e1d7;border-color:#425a58;text-align:left;font-size:14px;padding:11px}#play-menu button:hover{filter:brightness(1.16)}#play-menu button:focus-visible{outline:2px solid #eee0bd;outline-offset:3px}#play-menu #play-defaults{font-size:11px!important}#play-help-content[hidden]{display:none}
-#first-steps{position:fixed;bottom:clamp(14px,4vh,40px);left:clamp(12px,3vw,40px);max-width:calc(100vw - 48px);padding:10px 14px;border-left:3px solid #dfbd70;background:#112124f5;color:#eee6ce}#first-steps[hidden]{display:none}#first-steps strong,#first-steps span{display:block}#first-steps strong{font:20px 'Smear Display',sans-serif}#first-steps span{font-size:15px;margin-top:3px}
+#quick-keys{position:fixed;bottom:10px;right:12px;padding:4px 7px;background:#122125db;color:#eee6ce;font-size:13px}#first-steps{position:fixed;bottom:clamp(14px,4vh,40px);left:clamp(12px,3vw,40px);max-width:calc(100vw - 48px);padding:10px 14px;border-left:3px solid #dfbd70;background:#112124f5;color:#eee6ce}#first-steps[hidden]{display:none}#first-steps strong,#first-steps span{display:block}#first-steps strong{font:20px 'Smear Display',sans-serif}#first-steps span{font-size:15px;margin-top:3px}
 #play-hud{pointer-events:none;color:#fff5df;font:16px Arial;--aim-x:50vw;--aim-y:50vh}#play-hud[hidden]{display:none}
 #tool-readout{position:fixed;left:calc(var(--aim-x) + 30px);top:calc(var(--aim-y) - 18px);padding:8px 12px;background:#0c181dea;border-left:2px solid #e2c585;min-width:90px}
 #play-hud #equipped-tool{position:static;transform:none;font-size:22px;line-height:1.2;letter-spacing:.2px;text-align:left}
@@ -50,9 +70,9 @@ drawHUDLive=()=>{
  if(tool===6)ammo=Math.min(100,Math.round((words[0]||0)/16777216/.25*100))+'% soaked';if(tool===9)ammo=Math.min(100,Math.round((words[1]||0)/16777216/2*100))+'% full';if(tool===2)ammo='Unlimited blood';
  if(reloading)ammo='Reloading '+Math.round(reloadAge/reloadDuration*100)+'%';
  hudText('equipped-tool',toolLibrary[tool][0]);hudText('weapon-ammo',ammo);
- const remaining=toolHintUntil-performance.now(),hint=slow?'0.25x speed | T to restore':remaining>0&&guide.hidden?(fpsControl.phase==='cursor'?'Tab to capture mouse':'RMB Grab | Y Alt | B Toybox'):'';
+ const remaining=toolHintUntil-performance.now(),hint=slow?'0.25x speed | T to restore':remaining>0&&(guide.hidden||tool!==0)?(fpsControl.phase==='cursor'?'Tab to capture mouse':toolActions[tool]):'';
  hudText('play-state',hint);hudFade('play-state',slow?350:remaining);
  const target=compute.cache.control||0;const name=target?toyNames[compute.props[(target&255)-1]?.box.propKind]||'machine':'';
- hudText('interaction-hint',!grab&&!compute.placement&&target?'E · '+(target&256?'Stop ':'Start ')+name:'');
- hudText('play-toast',grab?(remaining>0?'Wheel: move held object · Q/E: rotate':''):performance.now()/1000<toastUntil?toast:'');hudFade('play-toast',grab?remaining:toastUntil*1000-performance.now());
+ hudText('interaction-hint',!grab&&!compute.placement&&target?'E Â· '+(target&256?'Stop ':'Start ')+name:'');
+ hudText('play-toast',grab?(remaining>0?'Wheel: move held object Â· Q/E: rotate':''):performance.now()/1000<toastUntil?toast:'');hudFade('play-toast',grab?remaining:toastUntil*1000-performance.now());
 };

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.49.0
+
+Quick help, mute, slow motion and equipped-tool instructions.
+
 ## 0.48.0 / V48 (first steps)
 
 - Guide players through movement, grabbing, throwing and opening the Toybox. The pause menu can hide or replay the guide.
