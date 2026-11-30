@@ -11,9 +11,13 @@ function beginBuddyPlacement(restore=false){
  beginPlacementControls();
  notify((restore?'Restore buddy '+(base/15+1):'Place '+compute.dummyVariants[(base/15)%3]+' buddy')+' | Aim at clear floor | Click: place | Q/E: turn | Esc: cancel',60);
 }
-async function confirmBuddyPlacement(){
+async function confirmBuddyPlacement(repeat=false){
  if(!compute?.placement||compute.buddyBusy)return;
- mouse.left=false;const result=await compute.confirmBuddy();if(!result)return;
+ const yaw=compute.placement.yaw;mouse.left=false;const result=await compute.confirmBuddy();if(!result)return;
+ if(result.status===1&&result.kind){
+  rememberToy('props',result.kind);
+  if(repeat){selectedProp=result.slot;compute.beginToy(result.kind);compute.placement.yaw=yaw;notify('Move to the next spot. Shift-click repeats. Esc finishes.',60);return;}
+ }
  if(result.status===1)finishPlacementControls();
  if(result.kind){if(result.status===1){selectedProp=result.slot;notify('Placed '+toyNames[result.kind]+'. Grab: 1 | Power: X');}else notify(({2:'Aim at a level top surface.',3:'Move inside the room.',4:'Another prop or wall blocks that spot.',5:'A buddy occupies that spot.',6:'No free slot of that type. Remove one first and let its liquid drain.',7:'Place it farther from you.'})[result.status]+' | Move and click again.',60);lastHUDKey='';return;}
  if(result.status===1){selected=fullBodies[result.base];notify((result.adding?'Added':'Restored')+' buddy '+(result.base/15+1)+'. Room and stains preserved.');}

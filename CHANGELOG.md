@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.0
+
+Visual Toybox, recent toys, demo shortcuts and repeat placement.
+
 ## 0.49.0
 
 Quick help, mute, slow motion and equipped-tool instructions.

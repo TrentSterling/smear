@@ -1,7 +1,7 @@
 // A single quiet gameplay HUD. Actions live in the menu; machines have real switches.
 const playHUD=document.createElement('div');playHUD.id='play-hud';playHUD.hidden=true;playHUD.innerHTML='<div id="tool-readout"><div id="equipped-tool"></div><div id="weapon-ammo"></div></div><div id="play-state"></div><div id="interaction-hint"></div><div id="play-toast" role="status"></div>';document.body.appendChild(playHUD);
 const menuLinks=document.createElement('div');menuLinks.className='menu-links';
-for(const [id,title,action]of [['play-toys','Toybox',openToybox],['play-tune','Settings',()=>openPanel('tune')],['play-help','Quick help  ?',toggleQuickHelp],['play-about','About',()=>openPanel('about')],['play-sound','Mute  M',changeMute],['play-slow','Slow motion: off',()=>{slow=!slow;syncQuickOptions();}]]){const b=document.createElement('button');b.id=id;b.textContent=title;b.onclick=action;menuLinks.append(b);}
+for(const [id,title,action]of [['play-toys','Toybox',openToybox],['play-demos','Try a demo',()=>openToybox('demos')],['play-tune','Settings',()=>openPanel('tune')],['play-help','Quick help  ?',toggleQuickHelp],['play-about','About',()=>openPanel('about')],['play-sound','Mute  M',changeMute],['play-slow','Slow motion: off',()=>{slow=!slow;syncQuickOptions();}]]){const b=document.createElement('button');b.id=id;b.textContent=title;b.onclick=action;menuLinks.append(b);}
 $('play-resume').after(menuLinks);
 const guideToggle=document.createElement('button');guideToggle.id='guide-toggle';
 guideToggle.textContent=guideStep==='done'?'Replay first steps':'Hide first steps';
@@ -24,7 +24,7 @@ function firstSteps(){
  else{title='Pick your next toy';action='Press B for tools, props and ready-made demos.';}
  hudText('guide-title',title);hudText('guide-action',action);
 }
-const help=document.createElement('div');help.id='play-help-content';help.hidden=true;help.innerHTML='<h2>Quick help</h2><p>W A S D to move. Move the mouse to look.</p><p id="help-tool"></p><p>B opens the Toybox. Tab frees or captures the mouse.</p>';
+const help=document.createElement('div');help.id='play-help-content';help.hidden=true;help.innerHTML='<h2>Quick help</h2><p>W A S D to move. Move the mouse to look.</p><p id="help-tool"></p><p>B opens the Toybox. Backtick swaps to your previous tool. Tab frees or captures the mouse.</p>';
 $('play-cursor').before(help);help.append($('play-cursor'),$('play-defaults'));
 const toolActions=['Hold left mouse on a limb. Swing and release to throw.','Hold left mouse to fire. Y aims.','Hold left mouse to pour.','Click to swing.','Click to throw.','Hold left mouse to launch.','Hold left mouse to mop. Press Y over a bucket to wring.','Hold left mouse to blow.','Hold left mouse to wash.','Hold left mouse to vacuum. Y reverses.','Hold left mouse to attract. Y launches.','Click to place a charge. G detonates.','Click to fire.','Click to launch a blade.'];
 let helpOrigin=null;
