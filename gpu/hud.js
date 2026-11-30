@@ -3,8 +3,30 @@ const playHUD=document.createElement('div');playHUD.id='play-hud';playHUD.hidden
 const menuLinks=document.createElement('div');menuLinks.className='menu-links';
 for(const [id,title,action]of [['play-toys','Toybox',openToybox],['play-tune','Settings',()=>openPanel('tune')],['play-help','Controls',()=>{$('play-help-content').hidden=!$('play-help-content').hidden;}],['play-about','About',()=>openPanel('about')],['play-sound','Sound: on',()=>{soundOn=!soundOn;$('play-sound').textContent='Sound: '+(soundOn?'on':'off');updateScrape(0,0);} ]]){const b=document.createElement('button');b.id=id;b.textContent=title;b.onclick=action;menuLinks.append(b);}
 $('play-resume').after(menuLinks);
+const guideToggle=document.createElement('button');guideToggle.id='guide-toggle';
+guideToggle.textContent=guideStep==='done'?'Replay first steps':'Hide first steps';
+guideToggle.onclick=()=>setGuideStep(guideStep==='done'?'move':'done');
+menuLinks.append(guideToggle);
+const guide=document.createElement('aside');guide.id='first-steps';guide.hidden=true;
+guide.innerHTML='<strong id="guide-title"></strong><span id="guide-action"></span>';
+playHUD.append(guide);
+function firstSteps(){
+ const cursor=fpsControl.phase==='cursor'&&fpsControl.mode==='fps';
+ if(grab&&!grab.manual&&['move','grab'].includes(guideStep))guideStep='throw';
+ const visible=(cursor||guideStep!=='done')&&!compute.placement&&!fpsControl.inspection;
+ if(guide.hidden===visible)guide.hidden=!visible;
+ if(!visible)return;
+ let title,action;
+ if(cursor){title='Mouse free';action='Press Tab to look around again.';}
+ else if(guideStep==='move'){title='Walk up to a dummy';action=fpsControl.mode==='fps'?'Move with W A S D. Move the mouse to look.':'Move with W A S D. Point the cursor at a dummy.';}
+ else if(guideStep==='grab'||(guideStep==='throw'&&!grab)){title='Grab a limb';action='Aim at an arm or leg. Hold the right mouse button.';}
+ else if(guideStep==='throw'){title='Give it a throw';action='Swing the mouse and release the button.';}
+ else{title='Pick your next toy';action='Press B for tools, props and ready-made demos.';}
+ hudText('guide-title',title);hudText('guide-action',action);
+}
 const help=document.createElement('div');help.id='play-help-content';help.hidden=true;help.innerHTML='<p>WASD move · Shift run · Space jump · F fly<br>Right mouse: grab with any weapon<br>Y: alternate action / pistol aim<br>Mouse wheel: change tool · B: Toybox<br>E: use machine switch · 1: grab<br>While holding: wheel moves, Q/E rotates<br>R: reload (Grab: restore buddy) · I: inspect<br>K: kick · U: shove · T: slow motion<br>Tab: free mouse / capture · Esc: pause<br>Hold C: move aim without turning<br>F3: profiler · H: hide HUD</p>';$('play-cursor').before(help);help.append($('play-cursor'),$('play-defaults'));
 controlStyle.textContent+=`#play-menu{background:#0b191a80}#play-menu section{box-sizing:border-box;width:min(390px,calc(100vw - 32px));padding:26px;max-height:calc(100vh - 40px);overflow:auto;box-shadow:none}#play-menu h1{font-size:30px;margin:10px 0}#play-menu .menu-links{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 16px;gap:6px}#play-menu .menu-links button{background:none;color:#d9e1d7;border-color:#425a58;text-align:left;font-size:14px;padding:11px}#play-menu button:hover{filter:brightness(1.16)}#play-menu button:focus-visible{outline:2px solid #eee0bd;outline-offset:3px}#play-menu #play-defaults{font-size:11px!important}#play-help-content[hidden]{display:none}
+#first-steps{position:fixed;bottom:clamp(14px,4vh,40px);left:clamp(12px,3vw,40px);max-width:calc(100vw - 48px);padding:10px 14px;border-left:3px solid #dfbd70;background:#112124f5;color:#eee6ce}#first-steps[hidden]{display:none}#first-steps strong,#first-steps span{display:block}#first-steps strong{font:20px 'Smear Display',sans-serif}#first-steps span{font-size:15px;margin-top:3px}
 #play-hud{pointer-events:none;color:#fff5df;font:16px Arial;--aim-x:50vw;--aim-y:50vh}#play-hud[hidden]{display:none}
 #tool-readout{position:fixed;left:calc(var(--aim-x) + 30px);top:calc(var(--aim-y) - 18px);padding:8px 12px;background:#0c181dea;border-left:2px solid #e2c585;min-width:90px}
 #play-hud #equipped-tool{position:static;transform:none;font-size:22px;line-height:1.2;letter-spacing:.2px;text-align:left}
@@ -20,6 +42,7 @@ drawHUDLive=()=>{
  hideHUDLayer(badgeLayer);hideHUDLayer(demoLayer);if(footerHUD.style.display!=='none')footerHUD.style.display='none';
  const visible=window.__smearComputeReady&&showHUD&&!panel&&!paused&&toybox.hidden&&!runtimeProfiler.visible;if(playHUD.hidden===visible)playHUD.hidden=!visible;
  if(!visible){hideHUDLayer(aimLayer);return;}
+ firstSteps();
  const aim=aimXY(),gap=tool===1?4+viewKick*19:4,hit=simTime<hitMarkerUntil;
  drawHUDLayer(aimLayer,[aim.x-16,aim.y-16,aim.x+16,aim.y+16],[aim.x,aim.y,gap,hit,hitMarkerColor],g=>{g.fillStyle='#f3ead6';g.strokeStyle='#132322';g.lineWidth=2;g.beginPath();g.arc(aim.x,aim.y,1.5,0,TAU);g.stroke();g.fill();if(hit){g.strokeStyle=hitMarkerColor;g.lineWidth=1.5;g.beginPath();for(const [x,y]of [[1,1],[-1,1],[1,-1],[-1,-1]]){g.moveTo(aim.x+x*6,aim.y+y*6);g.lineTo(aim.x+x*11,aim.y+y*11);}g.stroke();}});
  if(playHUD.dataset.aim!==aim.x+','+aim.y){playHUD.dataset.aim=aim.x+','+aim.y;playHUD.style.setProperty('--aim-x',aim.x+'px');playHUD.style.setProperty('--aim-y',aim.y+'px');}
@@ -27,7 +50,7 @@ drawHUDLive=()=>{
  if(tool===6)ammo=Math.min(100,Math.round((words[0]||0)/16777216/.25*100))+'% soaked';if(tool===9)ammo=Math.min(100,Math.round((words[1]||0)/16777216/2*100))+'% full';if(tool===2)ammo='Unlimited blood';
  if(reloading)ammo='Reloading '+Math.round(reloadAge/reloadDuration*100)+'%';
  hudText('equipped-tool',toolLibrary[tool][0]);hudText('weapon-ammo',ammo);
- const remaining=toolHintUntil-performance.now(),hint=slow?'0.25x speed | T to restore':remaining>0?(fpsControl.phase==='cursor'?'Tab to capture mouse':'RMB Grab | Y Alt | B Toybox'):'';
+ const remaining=toolHintUntil-performance.now(),hint=slow?'0.25x speed | T to restore':remaining>0&&guide.hidden?(fpsControl.phase==='cursor'?'Tab to capture mouse':'RMB Grab | Y Alt | B Toybox'):'';
  hudText('play-state',hint);hudFade('play-state',slow?350:remaining);
  const target=compute.cache.control||0;const name=target?toyNames[compute.props[(target&255)-1]?.box.propKind]||'machine':'';
  hudText('interaction-hint',!grab&&!compute.placement&&target?'E · '+(target&256?'Stop ':'Start ')+name:'');

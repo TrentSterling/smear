@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.48.0 / V48 (first steps)
+
+- Guide players through movement, grabbing, throwing and opening the Toybox. The pause menu can hide or replay the guide.
+
 ## 0.47.1 / V47.1 (crate depth flicker)
 
 - Remove coplanar overlaps between the crate's rails, corner joints and diagonal braces. Mount the label on the raised brace.

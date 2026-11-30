@@ -2,7 +2,11 @@
 
 Grab a dummy, slam it into the room, and drag it through persistent blood. Walls catch splashes and develop downward drips.
 
-**V47.1 / 0.47.1** runs ragdolls, collisions, droplets, wet transfer and persistent paint in WebGPU compute shaders. Native WebGPU rendering reads those same buffers. Three.js r140 remains embedded for procedural model construction and camera math; it does not create a WebGL context.
+**V48 / 0.48.0** runs ragdolls, collisions, droplets, wet transfer and persistent paint in WebGPU compute shaders. Native WebGPU rendering reads those same buffers. Three.js r140 remains embedded for procedural model construction and camera math; it does not create a WebGL context.
+
+V48 adds a first-play guide for moving, grabbing, throwing and opening the Toybox. Replay it from the pause menu.
+
+The [separate slice study](review/slice/) lets you tap a dummy to dent it and drag across it to split its mesh.
 
 V47.1 fixes crate z-fighting: frame rails meet without overlapping outward faces, diagonal braces sit above the rails, and the label follows the brace. The geometry inspection reproduces 192 overlapping triangle pairs in V47 and zero in the corrected crate. `npm run verify:crate` checks the geometry and captures four GPU views.
 
