@@ -53,7 +53,7 @@ fn demoPool(center:vec3f,volume:f32){
 }
 fn buildJunkDemo(mode:u32){
  for(var i=0u;i<propCount();i++){atomicOr(&work[19],1u<<i);constants[propData(i)+15u].x=0;atomicStore(&work[utilityProp(i)],0u);}
- let center=vec3f(-2.6,0,3.3);demoPool(center,1.1);demoPool(vec3f(.3,0,3.3),.65);
+ let center=vec3f(-2.6,0,3.3);if(frame.action.x!=5){demoPool(center,1.1);demoPool(vec3f(.3,0,3.3),.65);}
  if(mode==0u){demoProp(18u,center+vec3f(0,.15,0),0,false);demoProp(12u,center+vec3f(1.7,.43,.6),0,false);demoProp(14u,center+vec3f(-.55,.66,-.50),0,false);demoProp(16u,vec3f(-.8,.33,3.3),0,false);}
  else if(mode==1u){demoProp(22u,center+vec3f(0,.16,0),0,false);demoProp(14u,center+vec3f(-.29,.71,.1),0,false);demoProp(16u,center+vec3f(.27,.68,0),0,false);demoProp(12u,center+vec3f(0,.43,-2.8),0,false);demoProp(13u,center+vec3f(1.0,.43,-2.8),.3,false);demoProp(10u,vec3f(-4,.55,1.7),1.570796,false);}
  else{demoProp(23u,center+vec3f(0,.165,0),0,false);demoProp(16u,center+vec3f(.70,.33,.45),0,false);demoProp(17u,center+vec3f(-.72,.33,-.42),0,false);demoProp(14u,center+vec3f(.15,.36,-.72),0,false);demoProp(15u,center+vec3f(-.15,.36,.72),0,false);demoProp(12u,center+vec3f(.90,.43,.55),1.57,false);demoProp(22u,vec3f(.2,.16,3.3),0,false);}

@@ -2,6 +2,10 @@
 const playHUD=document.createElement('div');playHUD.id='play-hud';playHUD.hidden=true;playHUD.innerHTML='<div id="tool-readout"><div id="equipped-tool"></div><div id="weapon-ammo"></div></div><div id="play-state"></div><div id="interaction-hint"></div><div id="play-toast" role="status"></div>';document.body.appendChild(playHUD);
 const menuLinks=document.createElement('div');menuLinks.className='menu-links';
 for(const [id,title,action]of [['play-toys','Toybox',openToybox],['play-demos','Try a demo',()=>openToybox('demos')],['play-tune','Settings',()=>openPanel('tune')],['play-help','Quick help  ?',toggleQuickHelp],['play-about','About',()=>openPanel('about')],['play-sound','Mute  M',changeMute],['play-slow','Slow motion: off',()=>{slow=!slow;syncQuickOptions();}]]){const b=document.createElement('button');b.id=id;b.textContent=title;b.onclick=action;menuLinks.append(b);}
+const replayDemo=document.createElement('button');replayDemo.id='play-replay';replayDemo.hidden=true;
+replayDemo.onclick=()=>{if(activeMachineDemo==='accident')buildDeathMachine();else if(activeMachineDemo)buildJunkDemo(activeMachineDemo);};
+menuLinks.prepend(replayDemo);
+const restoreBuddy=document.createElement('button');restoreBuddy.textContent='Restore buddy';restoreBuddy.id='play-restore';restoreBuddy.onclick=restoreFromMenu;menuLinks.append(restoreBuddy);
 $('play-resume').after(menuLinks);
 const guideToggle=document.createElement('button');guideToggle.id='guide-toggle';
 guideToggle.textContent=guideStep==='done'?'Replay first steps':'Hide first steps';

@@ -1,0 +1,135 @@
+{
+  "baseline": "0.48.0",
+  "method": "Fresh-profile scripted Chrome walkthrough using visible controls; no independent human participants.",
+  "firstClick": "Toybox",
+  "baselineFindings": [
+    "Tools was the initial shelf. Found Wet Pinball under Demos. E from the original entry view gave no clear start confirmation.",
+    "Looked in pause for replay, then reselected the demo in the Toybox.",
+    "Search for clean only returned Clean room. Searching mop recovered.",
+    "All three crate placement attempts were blocked. Restore without a selected buddy closed the menu."
+  ],
+  "comparison": [
+    {
+      "layout": "tabs",
+      "task": "named crate",
+      "actions": [
+        "category",
+        "select"
+      ],
+      "firstCorrect": true,
+      "wrongSelections": 0,
+      "completed": true,
+      "ms": 93
+    },
+    {
+      "layout": "tabs",
+      "task": "find a cleaning tool",
+      "actions": [
+        "category",
+        "select"
+      ],
+      "firstCorrect": true,
+      "wrongSelections": 0,
+      "completed": true,
+      "ms": 146
+    },
+    {
+      "layout": "tabs",
+      "task": "open Wet Pinball",
+      "actions": [
+        "category",
+        "select"
+      ],
+      "firstCorrect": true,
+      "wrongSelections": 0,
+      "completed": true,
+      "ms": 69
+    },
+    {
+      "layout": "tabs",
+      "task": "return to mop",
+      "actions": [
+        "select"
+      ],
+      "firstCorrect": true,
+      "wrongSelections": 0,
+      "completed": true,
+      "ms": 43
+    },
+    {
+      "layout": "scroll",
+      "task": "named crate",
+      "actions": [
+        "scroll to item",
+        "select"
+      ],
+      "firstCorrect": true,
+      "wrongSelections": 0,
+      "completed": true,
+      "ms": 77
+    },
+    {
+      "layout": "scroll",
+      "task": "find a cleaning tool",
+      "actions": [
+        "select"
+      ],
+      "firstCorrect": true,
+      "wrongSelections": 0,
+      "completed": true,
+      "ms": 161
+    },
+    {
+      "layout": "scroll",
+      "task": "open Wet Pinball",
+      "actions": [
+        "scroll to item",
+        "select"
+      ],
+      "firstCorrect": true,
+      "wrongSelections": 0,
+      "completed": true,
+      "ms": 71
+    },
+    {
+      "layout": "scroll",
+      "task": "return to mop",
+      "actions": [
+        "select"
+      ],
+      "firstCorrect": true,
+      "wrongSelections": 0,
+      "completed": true,
+      "ms": 41
+    }
+  ],
+  "timing": "Milliseconds from the open browser menu to the automated item action and state check, on one machine. Includes automation overhead. The script knew the target.",
+  "decision": "Keep tabs. Both completed the tasks; no evidence of independent player preference. Append ?toybox=scroll to reproduce the scrolling variant.",
+  "resets": {
+    "checks": [
+      "Pinball starts with Tab and E from its entry view",
+      "Restore buddy in the altered demo repairs the rig and retains all three placed crates, machine switches and all persistent stains",
+      "Replay preserves real wall pigment and persistent wet supply, residue and flow, restores the demo props and bodies, and stops the switch",
+      "Full reset clears wall stain, removes demo machines, restores original six props and three buddies, and clears replay action"
+    ],
+    "stained": {
+      "hash": "e6cd7a7d1ac377a2dea39b8675a921fcc4bc70464379aa4a776b25df4a232e5b",
+      "painted": 1954
+    },
+    "before": {
+      "hash": "e6cd7a7d1ac377a2dea39b8675a921fcc4bc70464379aa4a776b25df4a232e5b",
+      "painted": 1954
+    },
+    "clean": {
+      "hash": "15b9d1ceca113a455172bc66060290ee6e607fd9854948c7ae4eddd0e08d63ae",
+      "painted": 0
+    },
+    "damage": 45,
+    "wetBefore": {
+      "pigment": "136,135,0,2,181,67,155,212,29,232,244,136,239,225,218,25,251,203,45,153,176,84,93,201,43,122,158,155,10,120,17,18",
+      "wet": "2,179,34,151,228,119,192,23,138,183,205,123,171,222,148,86,150,101,153,253,235,80,59,5,165,216,231,67,145,144,40,200",
+      "residue": "75,107,204,35,216,227,159,11,189,29,243,10,82,219,237,229,9,14,146,116,48,87,147,184,44,2,14,234,201,4,59,65",
+      "flow": "97,38,54,142,175,6,240,78,122,227,177,174,236,75,124,225,234,158,12,189,137,117,28,143,243,235,136,158,110,154,8,249"
+    }
+  }
+}

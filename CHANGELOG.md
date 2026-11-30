@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.51.0
+
+Replay the active demo with accumulated stains, restore one buddy, or explicitly clear the room.
+
 ## 0.50.0
 
 Visual Toybox, recent toys, demo shortcuts and repeat placement.

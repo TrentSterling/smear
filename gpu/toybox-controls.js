@@ -1,4 +1,4 @@
-let selectedProp=null,activeMachineDemo='accident',toyCategory='tools';
+let selectedProp=null,activeMachineDemo=null,toyCategory='tools';
 const toyNames=['','crate','barrel','paint bucket','fan','conveyor','glass panel','ceramic jug','metal can','crusher','','','spring launcher','spinning sweeper'];
 const toolLibrary=[
  ['Grab','1','Pick up, throw and stack. Wheel moves a held object; Q/E twists it.'],
@@ -39,7 +39,7 @@ function toyButton(item,recent=false){
  if(image>=0){const thumb=document.createElement('i');thumb.className='toy-thumb';thumb.setAttribute('aria-hidden','true');
  thumb.style.backgroundPosition=(image%6*20)+'% '+(Math.floor(image/6)*25)+'%';b.append(thumb);}
  const strong=document.createElement('strong');strong.textContent=title;b.append(strong);
- if(!recent){const span=document.createElement('span');span.textContent=description;b.append(span);}
+ if(!recent){const span=document.createElement('span');span.textContent=category==='demos'?(demoTitles[activeMachineDemo]===title?'Replay this setup. Keep stains.':description.replace('Replaces the room.','Replaces setup and clears stains.')):description;b.append(span);}
  b.onclick=action;return b;
 }
 function renderToyItems(q){
@@ -61,19 +61,30 @@ for(const [kind,name,description]of [[1,'Wooden crate','Splinters under hard imp
 toyItem('demos','The accident line','Conveyor, crates, barrels and a fan. Replaces the room.',buildDeathMachine,{id:'toy-machine-build'});
 for(const [id,name,description]of [['crusher','Pressure test','A press, pottery and one unlucky buddy.'],['glass','Glass run','Launch pottery through glass into wet blood.'],['pinball','Wet pinball','A spinning paddle, spring pad and loose junk.']])toyItem('demos',name,description+' Replaces the room.',()=>buildJunkDemo(id),{id:'toy-demo-'+id});
 toyItem('room','Add buddy','Place another test subject.',()=>{closeToybox(false);beginBuddyPlacement(false);},{id:'toy-add'});
-toyItem('room','Restore buddy','Restore the selected buddy.',()=>{closeToybox(false);beginBuddyPlacement(true);});
+toyItem('room','Restore buddy','Repair your last grabbed buddy and choose its spot. Keep props, machines and stains.',restoreFromMenu);
 toyItem('room','Clean room','Remove paint and liquid.',()=>{cleanSurfaces();closeToybox();});
 toyItem('room','Chaos','A crowd of ragdolls.',()=>{chaosScene();closeToybox();});
-toyItem('room','Reset room','Restore the original scene.',()=>{resetWorld();closeToybox();});
+toyItem('room','Full room reset','Clear all stains and loose parts. Restore the original buddies, props and switches.',()=>{resetWorld();compute.action=6;compute.submit(0);closeToybox();},{reset:'full'});
 toyItem('room','Remove selected prop','Its blood drains into the room.',removeSelectedToy,{id:'toy-remove'});
-toyItem('room','Restore prop layout','Keep buddies and room paint.',()=>{releaseGrab(false);resetToolTransient();selectedProp=null;compute.restoreToys();notify('Original props restored.');},{id:'toy-restore'});
-function buildJunkDemo(name){const mode=['crusher','glass','pinball'].indexOf(name);if(mode<0)return;releaseGrab(false);resetToolTransient();selectedProp=null;demo=null;computeAccumulator=0;simTime=0;compute.junkDemo(mode);activeMachineDemo=name;viewAt(new V(-2.7,2.1,6.4),new V(-2.6,1.0,3.3));closeToybox();notify(name==='crusher'?'Load the press. Aim at its red switch and press E.':'Aim at a machine’s red switch and press E to start.',6);}
-function buildDeathMachine(){activeMachineDemo='accident';releaseGrab(false);resetToolTransient();selectedProp=null;demo=null;computeAccumulator=0;simTime=0;compute.contraption();viewAt(new V(-.7,1.68,5.3),new V(-.1,.75,1.1));closeToybox();notify('Use the conveyor’s red switch to start the line.',6);}
+toyItem('room','Restore prop layout','Keep buddies and room paint.',()=>{releaseGrab(false);resetToolTransient();selectedProp=null;selectDemo(null);compute.restoreToys();notify('Original props restored.');},{id:'toy-restore'});
+const demoTitles={accident:'The accident line',crusher:'Pressure test',glass:'Glass run',pinball:'Wet pinball'};
+function selectDemo(name){
+ activeMachineDemo=name;
+ const replay=$('play-replay');if(replay){replay.hidden=!name;if(name)replay.textContent='Replay '+demoTitles[name]+' (keep stains)';}
+}
+function restoreFromMenu(){
+ if(!selected){closeToybox();if(paused||fpsControl.phase==='menu')freeCursor();notify('Hold right mouse on a buddy, then press R to restore it.',12);return;}
+ closeToybox(false);beginBuddyPlacement(true);
+}
+function buildJunkDemo(name){const mode=['crusher','glass','pinball'].indexOf(name);if(mode<0)return;releaseGrab(false);resetToolTransient();selectedProp=null;demo=null;computeAccumulator=0;simTime=0;selected=null;compute.junkDemo(mode,name===activeMachineDemo);selectDemo(name);
+ const button=[[-1.64,1,4.255],[-2.03,.56,3.955],[-2.6,.785,3.365]][mode];
+ const aim=new V(...button);viewAt(new V(aim.x,player.eye,aim.z+1.6),aim);closeToybox();notify(name==='crusher'?'Load the press. Aim at its red switch and press E.':'Aim at a machine’s red switch and press E to start.',6);}
+function buildDeathMachine(){const replay=activeMachineDemo==='accident';selectDemo('accident');selected=null;releaseGrab(false);resetToolTransient();selectedProp=null;demo=null;computeAccumulator=0;simTime=0;compute.contraption(replay);viewAt(new V(-1.45,player.eye,3.505),new V(-1.45,.62,1.905));closeToybox();notify('Use the conveyor’s red switch to start the line.',6);}
 function runDeathMachine(){compute.runContraption();closeToybox();notify('Machines running.');}
 function updateUtilityHUD(){}
 function openToybox(category){if(typeof category==='string')toyCategory=category;if(!compute?.ready)return;if(guideStep==='toys')setGuideStep('done');panel=null;runtimeProfiler.show(false);toybox.hidden=false;pauseControls();fpsControl.phase='menu';$('toy-search').value='';filterToys();const sheet=toybox.querySelector('section');sheet.tabIndex=-1;sheet.style.outline='none';sheet.scrollTop=0;if(layoutStudy&&typeof category==='string')toybox.querySelector('[data-section='+category+']')?.scrollIntoView({block:'start'});sheet.focus({preventScroll:true});syncControlMenu();}
 function closeToybox(resume=true){toybox.hidden=true;document.activeElement?.blur();if(resume){if(fpsControl.mode==='fps'&&!fpsControl.inspection)freeCursor();else{paused=false;fpsControl.phase='playing';syncControlMenu();}}else syncControlMenu();}
-function filterToys(){const q=$('toy-search').value.toLowerCase().trim();renderToyItems(q);for(const b of toybox.querySelectorAll('[data-category]'))b.setAttribute('aria-pressed',String(b.dataset.category===toyCategory&&!q));$('toy-search').placeholder='Search all toys and actions';toybox.querySelector('.toy-hint').textContent=({tools:'Select a tool. Left mouse uses it. Right mouse holds a limb. Scroll to switch tools.',props:'Click to place · Q/E to turn · Esc to cancel',demos:'Each demo replaces the room. Start it with the red switch on a machine.',room:'B or Esc returns to the room with your mouse free.'})[toyCategory];}
+function filterToys(){const q=$('toy-search').value.toLowerCase().trim();renderToyItems(q);for(const b of toybox.querySelectorAll('[data-category]'))b.setAttribute('aria-pressed',String(b.dataset.category===toyCategory&&!q));$('toy-search').placeholder='Search all toys and actions';toybox.querySelector('.toy-hint').textContent=({tools:'Select a tool. Left mouse uses it. Right mouse holds a limb. Scroll to switch tools.',props:'Click to place · Q/E to turn · Esc to cancel',demos:'Replay the active demo to keep stains. A different demo replaces the room and clears stains.',room:'B or Esc returns to the room with your mouse free.'})[toyCategory];}
 function beginToyPlacement(kind){closeToybox(false);releaseGrab(false);resetToolTransient();demo=null;compute.beginToy(kind);beginPlacementControls();notify('Place '+toyNames[kind]+' · Click to place · Shift-click to repeat · Q/E turn · Esc cancel',60);}
 async function removeSelectedToy(){releaseGrab(false);resetToolTransient();const removed=await compute.removeToy(selectedProp??-1);if(removed){selectedProp=null;notify('Prop removed.');}else notify('Select a prop with Grab, then press Delete.');}
 $('toy-search').oninput=filterToys;$('toy-close').onclick=()=>closeToybox();
