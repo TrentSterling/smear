@@ -1,6 +1,6 @@
 {
   "name": "smear",
-  "version": "0.54.0",
+  "version": "0.55.0",
   "private": true,
   "description": "An offline WebGPU compute ragdoll and persistent paint playground.",
   "type": "module",
@@ -111,6 +111,7 @@
     "record:bullet:geometry": "node tools/bullet-geometry-capture.mjs",
     "verify:bat": "node tools/bat-verify.mjs final-v42",
     "record:bat": "node tools/bat-capture.mjs",
+    "verify:ui:resets": "node tools/reset-usability-verify.mjs",
     "verify:ui:gamepad": "node tools/gamepad-ui-verify.mjs",
     "verify:ui": "node tools/ui-verify.mjs",
     "verify:junk": "node tools/junk-verify.mjs final-v43",

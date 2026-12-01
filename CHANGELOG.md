@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.55.0
+
+Remember Toybox focus, back out one level, recover from a full prop pool, and confirm a full room reset.
+
 ## 0.54.0
 
 WebGPU draws interface geometry, SDF text, thumbnails, focus, graphs and aiming marks. Controller navigation includes Toybox text entry, settings sliders and profiler controls. Clear the aiming area. Tool names and action hints briefly appear in the lower right. Show reload and utility levels only when relevant.

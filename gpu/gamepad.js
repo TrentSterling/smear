@@ -94,14 +94,14 @@ function pollController(dt){
   const d=menuDirection(pressed,mx,my),back=pressed(1)||pressed(9);
   if(runtimeProfiler.visible){
    const root=$('runtime-profile'),el=document.activeElement;
-   if(back)runtimeProfiler.show(false);
+   if(back){runtimeProfiler.show(false);$('play-profile').focus();}
    else if(el?.tagName==='SELECT'&&(pressed(0)||d===14||d===15)){
     el.selectedIndex=(el.selectedIndex+(d===14?-1:1)+el.options.length)%el.options.length;
     el.dispatchEvent(new Event('change',{bubbles:true}));
    }else if(pressed(0)&&root.contains(el))el.click();
    else browseMenu(root,d,pressed);
   }else if(panel){
-   if(back)openPanel(null);
+   if(back){const from=panel;openPanel(null);$(from==='about'?'play-about':'play-tune').focus();}
    else if(buttons.length){
     let idx=Math.min(padPanelIndex,buttons.length-1);
     const current=buttons[idx];
@@ -115,9 +115,9 @@ function pollController(dt){
     }
    }
   }else{
-   const inToys=!toybox.hidden,typing=inToys&&!padKeys.hidden,root=typing?padKeys:inToys?toybox:controlOverlay,el=document.activeElement;
+   const inToys=!toybox.hidden,typing=inToys&&!padKeys.hidden,root=inToys&&!resetPrompt.hidden?resetPrompt:typing?padKeys:inToys?toybox:controlOverlay,el=document.activeElement;
    if(back){
-    if(typing)closePadKeys();else if(!inToys&&!help.hidden&&helpOrigin==='menu')toggleQuickHelp();
+    if(inToys)backInToybox();else if(!inToys&&!help.hidden&&helpOrigin==='menu')toggleQuickHelp();
     else{if(inToys)closeToybox();controllerResume();}
    }else if(pressed(0)){
     if(el===$('play-resume')||(!inToys&&!root.contains(el)))controllerResume();
@@ -125,9 +125,11 @@ function pollController(dt){
     else if(el?.tagName==='BUTTON'&&root.contains(el)){
      el.click();
      if(!toybox.hidden&&!typing&&!toybox.contains(document.activeElement))toybox.querySelector('[aria-pressed=true]')?.focus();
-     if(inToys&&el.dataset.category)root.querySelector('[data-group='+el.dataset.category+']')?.focus();
      if(!paused&&toybox.hidden&&!compute.placement)controllerResume();
     }else focusNext(root,0,1);
+   }else if(inToys&&root===toybox&&(pressed(6)||pressed(7))){
+    const tabs=Array.from(toybox.querySelectorAll('[data-category]')),i=tabs.findIndex(tab=>tab.dataset.category===toyCategory);
+    tabs[(i+(pressed(6)?tabs.length-1:1))%tabs.length].click();
    }else browseMenu(root,d,pressed);
   }
   commit();return;
@@ -136,7 +138,7 @@ function pollController(dt){
  if(pressed(9)){pauseControls();$('play-resume').focus();commit();return;}
  if(pressed(8)){toggleQuickHelp();$('play-help').focus();commit();return;}
  if(pressed(1)){
-  if(compute.placement)cancelBuddyPlacement();else{openToybox();toybox.querySelector('[aria-pressed=true]')?.focus();}
+  if(compute.placement)cancelBuddyPlacement();else openToybox();
   commit();return;
  }
  controller.moveX=mx;controller.moveY=my;controller.run=!!down[10];controller.brace=!!down[3];

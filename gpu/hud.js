@@ -37,14 +37,17 @@ function toggleQuickHelp(){
  if(help.hidden){
   helpOrigin=paused?'menu':document.pointerLockElement===canvas?'locked':fpsControl.mode==='fps'?'free':'cursor';
   if(!paused)pauseControls();
-  help.hidden=false;help.querySelector('p').textContent=controller.active?'Left stick moves. Right stick looks.':'W A S D to move. Move the mouse to look.';
-  help.querySelector('p:last-of-type').textContent=controller.active?'B opens the Toybox. D-pad navigates. A selects. Menu pauses.':'B opens the Toybox. Backtick swaps tools. Tab frees or captures the mouse.';
-  hudText('help-tool',toolLibrary[tool][0]+': '+(controller.active?controllerToolHint():toolActions[tool]));
+  help.hidden=false;updateHelpHints();
  }else{
   help.hidden=true;
   if(helpOrigin==='locked')requestLook();else if(helpOrigin==='free')freeCursor();else if(helpOrigin==='cursor')setControlMode('cursor',false);
   helpOrigin=null;
  }
+}
+function updateHelpHints(){
+ help.querySelector('p').textContent=controller.active?'Left stick moves. Right stick looks.':'W A S D to move. Move the mouse to look.';
+  help.querySelector('p:last-of-type').textContent=controller.active?'B opens the Toybox. D-pad navigates. A selects. Menu pauses.':'B opens the Toybox. Backtick swaps tools. Tab frees or captures the mouse.';
+  hudText('help-tool',toolLibrary[tool][0]+': '+(controller.active?controllerToolHint():toolActions[tool]));
 }
 function controllerToolHint(){
  if(tool===0)return 'LT grabs. Hold Y and pull away to tear. D-pad moves held parts.';
@@ -54,6 +57,7 @@ const padLegend=document.createElement('p');controlOverlay.querySelector('sectio
 padLegend.textContent='D-pad or stick moves. A selects. B goes back.';
 function syncQuickOptions(){
  padLegend.hidden=!controller.active;
+ if(!help.hidden)updateHelpHints();if(!toybox.hidden&&$('toy-title').textContent==='Toybox')updateToyHints();
 
  hudText('play-sound',soundOn?'Mute  M':'Unmute  M');hudText('play-slow','Slow motion: '+(slow?'on':'off'));
  hudText('play-help',controller.active?'Quick help':'Quick help  ?');if(controller.active)hudText('play-sound',soundOn?'Mute':'Unmute');
@@ -93,6 +97,6 @@ drawHUDLive=()=>{
  if(readout.hidden!==hideReadout)readout.hidden=hideReadout;
  hudText('play-state',hint);hudFade('play-state',slow?350:remaining);
  const target=compute.cache.control||0;const name=target?toyNames[compute.props[(target&255)-1]?.box.propKind]||'machine':'';
- hudText('interaction-hint',!grab&&!compute.placement&&target?'E Ãƒâ€šÃ‚Â· '+(target&256?'Stop ':'Start ')+name:'');
+ hudText('interaction-hint',!grab&&!compute.placement&&target?(controller.active?'X':'E')+' - '+(target&256?'Stop ':'Start ')+name:'');
  hudText('play-toast',grab?(remaining>0?(tool===0&&grab.body.prop==null?(controller.active?'Hold Y and pull away. D-pad moves the limb.':'Hold Y and pull away. Wheel moves it.'):'Wheel moves. Q/E rotates.'):''):performance.now()/1000<toastUntil?toast:'');hudFade('play-toast',grab?remaining:toastUntil*1000-performance.now());
 };
