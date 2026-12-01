@@ -202,7 +202,12 @@ fn correct(i:u32,n:vec3f,lambda:f32,r:vec3f) { var b=localBodies[i];if(b.status.
 fn joint(base:u32,j:u32,angles:bool) {
  let offset=header(1).y+j*4u;let h=constants[offset];let ai=u32(h.x)-base;let bi=u32(h.y)-base;if(cut(u32(h.y))){return;}var a=localBodies[ai];var b=localBodies[bi];if(a.status.x<.5&&b.status.x<.5){return;}
  let pa=constants[offset+1u];let pb=constants[offset+2u];let rest=constants[offset+3u];
- let ra=rotate(a.q,pa.xyz);let rb=rotate(b.q,pb.xyz);let error=b.p.xyz+rb-a.p.xyz-ra;let d=length(error);
+ var socket=pb.xyz;
+ if(frame.local.w>.5&&u32(frame.goal.w)==u32(h.y)&&bi>=2u){
+  let progress=f32(atomicLoad(&work[fractureState(u32(h.y))+3u]))/f32(PULL_TICKS);
+  socket+=safeNorm(socket)*PULL_EXTENSION*progress;
+ }
+ let ra=rotate(a.q,pa.xyz);let rb=rotate(b.q,socket);let error=b.p.xyz+rb-a.p.xyz-ra;let d=length(error);
  if(d>1e-7){let n=error/d;let lambda=min(d,.12)/(eff(a,ra,n)+eff(b,rb,n)+.00004);correct(ai,n,lambda,ra);correct(bi,n,-lambda,rb);}
  if(!angles){return;}a=localBodies[ai];b=localBodies[bi];let rel=quatMul(inverseQ(a.q),b.q);var e=quatMul(rel,inverseQ(rest));if(e.w<0){e=-e;}
  var desired:vec4f;if(h.z>.5){let angle=clamp(2*atan2(e.x,e.w),pa.w,pb.w);desired=quatMul(vec4f(sin(angle*.5),0,0,cos(angle*.5)),rest);}else{let angle=2*acos(clamp(e.w,-1,1));if(angle<=h.w){return;}desired=quatMul(vec4f(safeNorm(e.xyz)*sin(h.w*.5),cos(h.w*.5)),rest);}
@@ -215,6 +220,26 @@ fn joint(base:u32,j:u32,angles:bool) {
   if(frame.action.x==1){b.status.x=1;b.motor.w=0;b.blood.x=max(b.blood.x,select(.08,.85,lane<3u));b.v=vec4f((vec3f(hash(base+lane+4u),hash(base+lane+51u),hash(base+lane+97u))-.5)*vec3f(4,5,4),0);b.w=vec4f((vec3f(hash(base+lane+25u),hash(base+lane+71u),hash(base+lane+138u))-.5)*8,0);}
   if(frame.local.w>.5&&u32(frame.goal.w)/15u==group.x){b.status.x=1;b.motor.w=0;b.status.z=0;}
  }localBodies[lane]=b;}
+ workgroupBarrier();
+ if(lane>=2u&&lane<15u&&base+lane<u32(frame.settings.x)){
+  let id=base+lane;let address=fractureState(id)+3u;
+  let slot=arrayLength(&work)-720u+id*4u;
+  let ticks=atomicLoad(&work[address]);
+  if(frame.local.w>.5&&u32(frame.goal.w)==id&&(u32(frame.settings.w)&262144u)!=0u&&!cut(id)){
+   let parent=localBodies[BODY_PARENT[lane]];
+   if(atomicLoad(&work[slot+3u])==0u){
+    storeThrowVector(slot,parent.p.xyz);
+    atomicStore(&work[slot+3u],bitcast<u32>(max(.01,distance(frame.goal.xyz,parent.p.xyz))));
+   }
+   let extension=distance(frame.goal.xyz,throwVector(slot))-contactFloat(slot+3u);
+   let requested=u32(clamp(extension/.40,0,1)*f32(PULL_TICKS));
+   let next=clamp(requested,ticks-min(ticks,5u),min(PULL_TICKS,ticks+4u));atomicStore(&work[address],next);
+   if(next==PULL_TICKS){atomicMax(&work[fractureState(id)+1u],65536u);atomicStore(&work[63],1u);}
+  }else{
+   if(ticks!=0u){atomicStore(&work[address],ticks-min(ticks,5u));}
+   if(atomicLoad(&work[slot+3u])!=0u){atomicStore(&work[slot+3u],0u);}
+  }
+ }
  workgroupBarrier();
  if(lane==0u){var hip=localBodies[1];var health=100.0;for(var k=0u;k<15u;k++){health=min(health,localBodies[k].blood.w);}let held=frame.local.w>.5&&u32(frame.goal.w)/15u==group.x;
   if(hip.motor.w<.5){hip.status.z=select(0.0,hip.status.z+dt,length(hip.v.xyz)<.8&&!held);if(!rigBroken(base)&&hip.status.z>8&&health>25&&(u32(frame.settings.w)&2u)!=0u&&navFree(vec3f(hip.p.x,0,hip.p.z))){
@@ -245,7 +270,12 @@ fn joint(base:u32,j:u32,angles:bool) {
  if(lane<15u){var b=localBodies[lane];if(b.status.x>.5){b.p=vec4f(b.p.xyz+b.v.xyz*dt,b.p.w);b.q=rotateStep(b.q,b.w.xyz*dt);}localBodies[lane]=b;}workgroupBarrier();
  for(var it=0u;it<9u;it++){
   if(lane==0u){for(var j=group.x*14u;j<(group.x+1u)*14u;j++){joint(base,j,(it&1u)==0u);}
-   if(frame.local.w>.5&&u32(frame.goal.w)/15u==group.x){let i=u32(frame.goal.w)%15u;let b=localBodies[i];let r=rotate(b.q,frame.local.xyz);let error=frame.goal.xyz-(b.p.xyz+r);let d=length(error);if(d>1e-7){let n=error/d;correct(i,n,min(d,.15)*.86/(eff(b,r,n)+.00008/max(frame.tune.x,.05)),r);}let flags=u32(frame.settings.w);if((flags&12u)!=0u){localBodies[i].q=rotateStep(localBodies[i].q,vec3f(0,select(-.008,.008,(flags&8u)!=0u),0));}}
+   if(frame.local.w>.5&&u32(frame.goal.w)/15u==group.x){let i=u32(frame.goal.w)%15u;let b=localBodies[i];let r=rotate(b.q,frame.local.xyz);let error=frame.goal.xyz-(b.p.xyz+r);let d=length(error);if(d>1e-7){let n=error/d;correct(i,n,min(d,.15)*.86/(eff(b,r,n)+.00008/max(frame.tune.x,.05)),r);}let flags=u32(frame.settings.w);
+   if((flags&262144u)!=0u&&i>=2u&&!cut(base+i)){
+    let parent=BODY_PARENT[i];let brace=throwVector(arrayLength(&work)-720u+(base+i)*4u);
+    localBodies[parent].p=vec4f(mix(localBodies[parent].p.xyz,brace,.75),localBodies[parent].p.w);
+   }
+   if((flags&12u)!=0u){localBodies[i].q=rotateStep(localBodies[i].q,vec3f(0,select(-.008,.008,(flags&8u)!=0u),0));}}
   }workgroupBarrier();if(lane<15u&&localBodies[lane].status.x>.5){localBodies[lane]=worldContact(localBodies[lane],lane);}workgroupBarrier();
  }
  if(lane<15u){var b=localBodies[lane];let index=base+lane;

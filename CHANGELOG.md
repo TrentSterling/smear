@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.52.0
+
+Grab a limb or head and hold Y to brace its parent, then draw the limb outward to pull it free.
+
 ## 0.51.0
 
 Replay the active demo with accumulated stains, restore one buddy, or explicitly clear the room.

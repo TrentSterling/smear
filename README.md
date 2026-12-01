@@ -2,7 +2,7 @@
 
 Grab a dummy, slam it into the room, and drag it through persistent blood. Walls catch splashes and develop downward drips.
 
-**V51 / 0.51.0** runs ragdolls, collisions, droplets, wet transfer and persistent paint in WebGPU compute shaders. Native WebGPU rendering reads those same buffers. Three.js r140 remains embedded for procedural model construction and camera math; it does not create a WebGL context.
+**V52 / 0.52.0** runs ragdolls, collisions, droplets, wet transfer and persistent paint in WebGPU compute shaders. Native WebGPU rendering reads those same buffers. Three.js r140 remains embedded for procedural model construction and camera math; it does not create a WebGL context.
 
 Press **?** for quick help or **M** to mute. Open the Toybox with **B** to browse model thumbnails, search by purpose, or return to one of your three recent picks. Shift-click repeats a prop placement at the same angle while slots are available.
 

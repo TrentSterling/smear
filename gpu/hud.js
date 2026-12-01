@@ -30,7 +30,7 @@ function firstSteps(){
 }
 const help=document.createElement('div');help.id='play-help-content';help.hidden=true;help.innerHTML='<h2>Quick help</h2><p>W A S D to move. Move the mouse to look.</p><p id="help-tool"></p><p>B opens the Toybox. Backtick swaps to your previous tool. Tab frees or captures the mouse.</p>';
 $('play-cursor').before(help);help.append($('play-cursor'),$('play-defaults'));
-const toolActions=['Hold left mouse on a limb. Swing and release to throw.','Hold left mouse to fire. Y aims.','Hold left mouse to pour.','Click to swing.','Click to throw.','Hold left mouse to launch.','Hold left mouse to mop. Press Y over a bucket to wring.','Hold left mouse to blow.','Hold left mouse to wash.','Hold left mouse to vacuum. Y reverses.','Hold left mouse to attract. Y launches.','Click to place a charge. G detonates.','Click to fire.','Click to launch a blade.'];
+const toolActions=['Hold left mouse on a limb. Swing and release to throw, or hold Y and pull away to tear it free.','Hold left mouse to fire. Y aims.','Hold left mouse to pour.','Click to swing.','Click to throw.','Hold left mouse to launch.','Hold left mouse to mop. Press Y over a bucket to wring.','Hold left mouse to blow.','Hold left mouse to wash.','Hold left mouse to vacuum. Y reverses.','Hold left mouse to attract. Y launches.','Click to place a charge. G detonates.','Click to fire.','Click to launch a blade.'];
 let helpOrigin=null;
 function toggleQuickHelp(){
  if(help.hidden){
@@ -77,6 +77,6 @@ drawHUDLive=()=>{
  const remaining=toolHintUntil-performance.now(),hint=slow?'0.25x speed | T to restore':remaining>0&&(guide.hidden||tool!==0)?(fpsControl.phase==='cursor'?'Tab to capture mouse':toolActions[tool]):'';
  hudText('play-state',hint);hudFade('play-state',slow?350:remaining);
  const target=compute.cache.control||0;const name=target?toyNames[compute.props[(target&255)-1]?.box.propKind]||'machine':'';
- hudText('interaction-hint',!grab&&!compute.placement&&target?'E Â· '+(target&256?'Stop ':'Start ')+name:'');
- hudText('play-toast',grab?(remaining>0?'Wheel: move held object Â· Q/E: rotate':''):performance.now()/1000<toastUntil?toast:'');hudFade('play-toast',grab?remaining:toastUntil*1000-performance.now());
+ hudText('interaction-hint',!grab&&!compute.placement&&target?'E Ãƒâ€šÃ‚Â· '+(target&256?'Stop ':'Start ')+name:'');
+ hudText('play-toast',grab?(remaining>0?(tool===0&&grab.body.prop==null?'Hold Y and pull away. Wheel moves it.':'Wheel moves. Q/E rotates.'):''):performance.now()/1000<toastUntil?toast:'');hudFade('play-toast',grab?remaining:toastUntil*1000-performance.now());
 };

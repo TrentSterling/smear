@@ -43,6 +43,8 @@ fn over(dst:vec4f,src:vec4f)->vec4f { let a=src.a+dst.a*(1-src.a);return vec4f((
 
 // GPU-only destruction scratch follows the established contact history.
 fn destructionBase()->u32{return header(2).w+header(2).x*128u+180u*24u;}
+const PULL_TICKS=84u;
+const PULL_EXTENSION=.16;
 fn fractureState(i:u32)->u32{return destructionBase()+i*8u;}
 fn ordnanceState(i:u32)->u32{return destructionBase()+1440u+i*24u;}
 fn blastState(i:u32)->u32{return destructionBase()+4512u+i*12u;}

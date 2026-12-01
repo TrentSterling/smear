@@ -40,6 +40,20 @@ fn transformed(v:Input,index:u32)->Output {
   p=vec3f(0);n=vec3f(0);
   for(var k=0u;k<4u;k++){if(v.weights[k]<=0){continue;}let id=base+u32(v.rig[k]);let bind=header(3).w+id*2u;let rest=constants[bind];let q=constants[bind+1u];let inverse=vec4f(-q.xyz,q.w);let lp=rotate(inverse,v.p-rest.xyz)*dummyScale(id);let ln=safeNorm(rotate(inverse,v.n)/dummyScale(id));let body=bodies[id];p+=(rotate(body.q,lp)+body.p.xyz)*v.weights[k];n+=rotate(body.q,ln)*v.weights[k];}
   let bind=header(3).w+(base+u32(v.rig.x))*2u;let q=constants[bind+1u];local=rotate(vec4f(-q.xyz,q.w),v.p-constants[bind].xyz);localNormal=rotate(vec4f(-q.xyz,q.w),v.n);
+  let owner=base+u32(v.rig.x);
+  if(frame.local.w>.5&&u32(frame.goal.w)==owner&&owner%15u>=2u){
+   let progress=f32(work[fractureState(owner)+3u])/f32(PULL_TICKS);
+   let joint=header(1).y+(owner/15u*14u+owner%15u-1u)*4u;
+   let anchor=constants[joint+2u].xyz;let axis=safeNorm(anchor);let pos=local*dummyScale(owner);
+   let rim=smoothstep(-.12,.015,dot(pos-anchor,axis));
+   var stretch=rotate(bodies[owner].q,axis*PULL_EXTENSION)*progress;
+   if(work[fractureState(owner)]!=0u&&progress>0){
+    let parent=bodies[u32(constants[joint].x)];let socket=parent.p.xyz+rotate(parent.q,constants[joint+1u].xyz);
+    let gap=socket-(bodies[owner].p.xyz+rotate(bodies[owner].q,anchor));
+    stretch=(gap*min(1.0,.30/max(.001,length(gap))))*progress;
+   }
+   p+=stretch*rim*v.weights.x;
+  }
  }
  else if(object.flags.w==3||object.flags.w==4){if(frame.local.w<.5){return Output(vec4f(0,0,2,1),vec3f(0),vec3f(0,1,0),v.uv,local,localNormal,index);}var point=vec3f(0);if(frame.goal.w>=180){let s=propData(u32(frame.goal.w)-180u);point=constants[s].xyz+rotate(constants[s+1u],frame.local.xyz);}else{let b=bodies[u32(frame.goal.w)];point=b.p.xyz+rotate(b.q,frame.local.xyz);}if(object.flags.w==3){p+=point;}else{let start=frame.camera.xyz+vec3f(.1,-.12,-.06);let delta=point-start;let direction=safeNorm(delta);let orientation=normalize(vec4f(cross(vec3f(0,1,0),direction),1+direction.y));p.y*=length(delta);p=rotate(orientation,p)+(point+start)*.5;n=rotate(orientation,n);}}
  else if(object.params.x>=0){if(object.flags.w==8&&work[fractureState(u32(object.params.y))]==0u){return Output(vec4f(0,0,2,1),vec3f(0),vec3f(0,1,0),v.uv,local,localNormal,index);}let id=u32(object.params.x);if(id>=u32(frame.settings.x)){return Output(vec4f(0,0,2,1),vec3f(0),vec3f(0,1,0),v.uv,local,localNormal,index);}let b=bodies[id];
