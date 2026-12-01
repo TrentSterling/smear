@@ -270,7 +270,14 @@ fn joint(base:u32,j:u32,angles:bool) {
  if(lane<15u){var b=localBodies[lane];if(b.status.x>.5){b.p=vec4f(b.p.xyz+b.v.xyz*dt,b.p.w);b.q=rotateStep(b.q,b.w.xyz*dt);}localBodies[lane]=b;}workgroupBarrier();
  for(var it=0u;it<9u;it++){
   if(lane==0u){for(var j=group.x*14u;j<(group.x+1u)*14u;j++){joint(base,j,(it&1u)==0u);}
-   if(frame.local.w>.5&&u32(frame.goal.w)/15u==group.x){let i=u32(frame.goal.w)%15u;let b=localBodies[i];let r=rotate(b.q,frame.local.xyz);let error=frame.goal.xyz-(b.p.xyz+r);let d=length(error);if(d>1e-7){let n=error/d;correct(i,n,min(d,.15)*.86/(eff(b,r,n)+.00008/max(frame.tune.x,.05)),r);}let flags=u32(frame.settings.w);
+   if(frame.local.w>.5&&u32(frame.goal.w)/15u==group.x){let i=u32(frame.goal.w)%15u;let b=localBodies[i];let r=rotate(b.q,frame.local.xyz);var goal=frame.goal.xyz;
+   if((u32(frame.settings.w)&262144u)!=0u&&i>=2u&&!cut(base+i)){
+    let offset=header(1).y+(group.x*14u+BODY_JOINT[i])*4u;
+    let parent=localBodies[BODY_PARENT[i]];let pivot=parent.p.xyz+rotate(parent.q,constants[offset+1u].xyz);
+    let span=distance(frame.local.xyz,constants[offset+2u].xyz)+PULL_EXTENSION*f32(atomicLoad(&work[fractureState(base+i)+3u]))/f32(PULL_TICKS);
+    goal=pivot+bounded(goal-pivot,span);
+   }
+   let error=goal-(b.p.xyz+r);let d=length(error);if(d>1e-7){let n=error/d;correct(i,n,min(d,.15)*.86/(eff(b,r,n)+.00008/max(frame.tune.x,.05)),r);}let flags=u32(frame.settings.w);
    if((flags&262144u)!=0u&&i>=2u&&!cut(base+i)){
     let parent=BODY_PARENT[i];let brace=throwVector(arrayLength(&work)-720u+(base+i)*4u);
     localBodies[parent].p=vec4f(mix(localBodies[parent].p.xyz,brace,.75),localBodies[parent].p.w);

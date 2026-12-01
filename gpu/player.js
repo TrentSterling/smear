@@ -41,10 +41,10 @@ function moveCamera(dt){
  if(panel||demo||paused)return;dt=Math.min(dt,.05);
  const f=new V(-Math.sin(yaw),0,-Math.cos(yaw)),r=new V(Math.cos(yaw),0,-Math.sin(yaw)),wish=new V();
  if(keys.has('KeyW')||keys.has('ArrowUp'))wish.add(f);if(keys.has('KeyS')||keys.has('ArrowDown'))wish.sub(f);if(keys.has('KeyD')||keys.has('ArrowRight'))wish.add(r);if(keys.has('KeyA')||keys.has('ArrowLeft'))wish.sub(r);
- const crouch=!player.fly&&(keys.has('ControlLeft')||keys.has('ControlRight')),run=keys.has('ShiftLeft')||keys.has('ShiftRight');
+ const crouch=!player.fly&&(keys.has('ControlLeft')||keys.has('ControlRight')),run=controller.run||keys.has('ShiftLeft')||keys.has('ShiftRight');
  const speed=player.fly?(run?7:3.5):crouch?1.45:run?5:3.1;
  if(player.fly){if(keys.has('Space'))wish.y++;if(keys.has('ControlLeft'))wish.y--;}
- if(wish.lengthSq()>0)wish.normalize();wish.multiplyScalar(speed);
+ wish.addScaledVector(r,controller.moveX).addScaledVector(f,-controller.moveY);if(wish.lengthSq()>1)wish.normalize();wish.multiplyScalar(speed);
  const response=1-Math.exp(-dt*(wish.lengthSq()?17:26));player.vel.x=mix(player.vel.x,wish.x,response);player.vel.z=mix(player.vel.z,wish.z,response);
  const nextEye=mix(player.eye,crouch?1.04:1.68,1-Math.exp(-dt*15));
  if(player.fly||nextEye<=player.eye||playerClearance(player.feet,nextEye))player.eye=nextEye;

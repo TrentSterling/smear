@@ -18,7 +18,7 @@ function setGuideStep(step){
 }
 try{if(!window.__smearDefaults&&localStorage.getItem('smear.controls.mode')==='cursor')fpsControl.mode='cursor';}catch{}
 const controlOverlay=document.createElement('div');controlOverlay.id='play-menu';
-controlOverlay.innerHTML='<section><small>SMEAR / 52</small><h1>Ready to make a mess?</h1><p id="play-message">Click to capture the mouse and play.</p><button id="play-resume">Enter the room</button><button id="play-cursor">Use free cursor</button><button id="play-defaults" style="margin-top:8px;background:none;color:#c8d1c8;border-color:#536461;font-size:12px">Restart with reference defaults</button></section>';
+controlOverlay.innerHTML='<section><small>SMEAR / 53</small><h1>Ready to make a mess?</h1><p id="play-message">Click to capture the mouse and play.</p><button id="play-resume">Enter the room</button><button id="play-cursor">Use free cursor</button><button id="play-defaults" style="margin-top:8px;background:none;color:#c8d1c8;border-color:#536461;font-size:12px">Restart with reference defaults</button></section>';
 document.body.appendChild(controlOverlay);$('play-defaults').onclick=()=>{const u=new URL(location.href);u.searchParams.set('defaults','1');location.href=u.href;};
 const controlStyle=document.createElement('style');controlStyle.textContent='#play-menu{position:fixed;inset:0;z-index:3;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(13,24,25,.22)}#play-menu section{pointer-events:auto;width:min(430px,calc(100vw - 32px));padding:30px;background:#1b2929;color:#eae2cd;border:1px solid #607270;box-shadow:0 18px 65px #0007}#play-menu small{letter-spacing:3px;color:#cda956;font:700 11px Arial}#play-menu h1{font-size:34px;margin:12px 0}#play-menu p{font-size:14px;line-height:1.5;color:#c8d1c8}#play-menu button{cursor:pointer;width:100%;padding:13px 15px;font:700 15px Arial;border:1px solid #ddc591;background:#ddc591;color:#172b2e}#play-menu button:disabled{opacity:.55;cursor:wait}#play-menu .play-keys{font:13px/1.9 Arial;color:#b5c1bb;margin:18px 0}#play-menu #play-cursor{font-size:12px;padding:8px;background:none;border-color:#536461;color:#c8d1c8}';document.head.appendChild(controlStyle);
 function clearPlayInput(keepPlacement=false){
@@ -87,14 +87,17 @@ window.addEventListener('pointerdown',e=>{
  if(paused)return;
  if(!compute?.ready)return;
  if(e.button===2){e.preventDefault();if(compute.placement)return;rightGrab=true;cancelReload();cancelBat();if(!grab){grabButton=2;compute.pick();}return;}
- if(e.button!==0)return;if(reloadAge<reloadDuration)return;if(compute.placement){confirmBuddyPlacement(e.shiftKey);return;}pressedUI=false;if(demo)releaseGrab(false);mouse.left=true;
+ if(e.button!==0)return;if(compute.placement){confirmBuddyPlacement(e.shiftKey);return;}usePrimary();
+});
+function usePrimary(){if(reloadAge<reloadDuration)return;pressedUI=false;if(demo)releaseGrab(false);mouse.left=true;
  if(tool===0&&(compute.cache.control&255)&&!grab){mouse.left=false;compute.interactMachine();}else if(tool===0&&!grab){grabButton=0;compute.pick();}else if(tool===1)shoot();else if(tool===2)spill();else if(tool===3)swingBat();else if(tool===4)throwGrenade();else if(tool===5)fireRocket();else if(tool===11)throwSticky();else if(tool===12)fireShotgun();else if(tool===13)fireSaw();
-});
-window.addEventListener('pointerup',e=>{
- if(grab&&!grab.manual&&e.button===grabButton&&guideStep==='throw')guideStep='toys';
- if(e.button===0){if(activeSlider){saveTuning();activeSlider=null;}mouse.left=false;pressedUI=false;if(grab&&!grab.manual&&grabButton===0)releaseGrab(true);if(!fpsControl.freeAim&&document.pointerLockElement===canvas){mouse.x=W/2;mouse.y=H/2;}}
- if(e.button===2){rightGrab=false;if(grab&&!grab.manual&&grabButton===2)releaseGrab(true);if(grabButton===2)compute.pickEpoch++;}
-});
+}
+window.addEventListener('pointerup',e=>releaseGameplayButton(e.button));
+function releaseGameplayButton(button){
+ if(grab&&!grab.manual&&button===grabButton&&guideStep==='throw')guideStep='toys';
+ if(button===0){if(activeSlider){saveTuning();activeSlider=null;}mouse.left=false;pressedUI=false;if(grab&&!grab.manual&&grabButton===0)releaseGrab(true);if(!fpsControl.freeAim&&document.pointerLockElement===canvas){mouse.x=W/2;mouse.y=H/2;}}
+ if(button===2){rightGrab=false;if(grab&&!grab.manual&&grabButton===2)releaseGrab(true);if(grabButton===2)compute.pickEpoch++;}
+}
 window.addEventListener('pointermove',e=>{
  if(activeSlider){mouse.x=e.clientX;mouse.y=e.clientY;slideAt(mouse.x);return;}
  if(document.pointerLockElement===canvas){

@@ -15,7 +15,7 @@ const guide=document.createElement('aside');guide.id='first-steps';guide.hidden=
 guide.innerHTML='<strong id="guide-title"></strong><span id="guide-action"></span>';
 playHUD.append(guide);
 function firstSteps(){
- const cursor=fpsControl.phase==='cursor'&&fpsControl.mode==='fps';
+ const cursor=!controller.active&&fpsControl.phase==='cursor'&&fpsControl.mode==='fps';
  if(grab&&!grab.manual&&['move','grab'].includes(guideStep))guideStep='throw';
  const visible=(cursor||guideStep!=='done')&&!compute.placement&&!fpsControl.inspection;
  if(guide.hidden===visible)guide.hidden=!visible;
@@ -26,6 +26,7 @@ function firstSteps(){
  else if(guideStep==='grab'||(guideStep==='throw'&&!grab)){title='Grab a limb';action='Aim at an arm or leg. Hold the right mouse button.';}
  else if(guideStep==='throw'){title='Give it a throw';action='Swing the mouse and release the button.';}
  else{title='Pick your next toy';action='Press B for tools, props and ready-made demos.';}
+ if(controller.active)action=guideStep==='move'?'Left stick moves. Right stick looks.':guideStep==='grab'||(guideStep==='throw'&&!grab)?'Aim with the right stick. Hold LT on a limb.':guideStep==='throw'?'Swing the right stick and release LT.':'Press B for the Toybox.';
  hudText('guide-title',title);hudText('guide-action',action);
 }
 const help=document.createElement('div');help.id='play-help-content';help.hidden=true;help.innerHTML='<h2>Quick help</h2><p>W A S D to move. Move the mouse to look.</p><p id="help-tool"></p><p>B opens the Toybox. Backtick swaps to your previous tool. Tab frees or captures the mouse.</p>';
@@ -36,16 +37,22 @@ function toggleQuickHelp(){
  if(help.hidden){
   helpOrigin=paused?'menu':document.pointerLockElement===canvas?'locked':fpsControl.mode==='fps'?'free':'cursor';
   if(!paused)pauseControls();
-  help.hidden=false;hudText('help-tool',toolLibrary[tool][0]+': '+toolActions[tool]);
+  help.hidden=false;help.querySelector('p').textContent=controller.active?'Left stick moves. Right stick looks.':'W A S D to move. Move the mouse to look.';
+  help.querySelector('p:last-of-type').textContent=controller.active?'B opens the Toybox. D-pad navigates. A selects. Menu pauses.':'B opens the Toybox. Backtick swaps tools. Tab frees or captures the mouse.';
+  hudText('help-tool',toolLibrary[tool][0]+': '+(controller.active?controllerToolHint():toolActions[tool]));
  }else{
   help.hidden=true;
   if(helpOrigin==='locked')requestLook();else if(helpOrigin==='free')freeCursor();else if(helpOrigin==='cursor')setControlMode('cursor',false);
   helpOrigin=null;
  }
 }
+function controllerToolHint(){
+ if(tool===0)return 'LT grabs. Hold Y and pull away to tear. D-pad moves held parts.';
+ return toolActions[tool].replace(/left mouse/gi,'RT').replace(/^Click/,'Press RT').replace('G detonates','Y detonates');
+}
 function syncQuickOptions(){
  hudText('play-sound',soundOn?'Mute  M':'Unmute  M');hudText('play-slow','Slow motion: '+(slow?'on':'off'));
- hudText('quick-keys',soundOn?'? Help   ?   M Mute':'? Help   ?   M Unmute');
+ hudText('quick-keys',controller.active?'View: help   B: Toybox':(soundOn?'? Help   /   M Mute':'? Help   /   M Unmute'));
 }
 function changeMute(){toggleSound();updateScrape(0,0);syncQuickOptions();}
 const quickKeys=document.createElement('div');quickKeys.id='quick-keys';playHUD.append(quickKeys);syncQuickOptions();
@@ -74,9 +81,9 @@ drawHUDLive=()=>{
  if(tool===6)ammo=Math.min(100,Math.round((words[0]||0)/16777216/.25*100))+'% soaked';if(tool===9)ammo=Math.min(100,Math.round((words[1]||0)/16777216/2*100))+'% full';if(tool===2)ammo='Unlimited blood';
  if(reloading)ammo='Reloading '+Math.round(reloadAge/reloadDuration*100)+'%';
  hudText('equipped-tool',toolLibrary[tool][0]);hudText('weapon-ammo',ammo);
- const remaining=toolHintUntil-performance.now(),hint=slow?'0.25x speed | T to restore':remaining>0&&(guide.hidden||tool!==0)?(fpsControl.phase==='cursor'?'Tab to capture mouse':toolActions[tool]):'';
+ const remaining=toolHintUntil-performance.now(),hint=slow?'0.25x speed | T to restore':remaining>0&&(guide.hidden||tool!==0)?(fpsControl.phase==='cursor'&&!controller.active?'Tab to capture mouse':controller.active?controllerToolHint():toolActions[tool]):'';
  hudText('play-state',hint);hudFade('play-state',slow?350:remaining);
  const target=compute.cache.control||0;const name=target?toyNames[compute.props[(target&255)-1]?.box.propKind]||'machine':'';
  hudText('interaction-hint',!grab&&!compute.placement&&target?'E Ãƒâ€šÃ‚Â· '+(target&256?'Stop ':'Start ')+name:'');
- hudText('play-toast',grab?(remaining>0?(tool===0&&grab.body.prop==null?'Hold Y and pull away. Wheel moves it.':'Wheel moves. Q/E rotates.'):''):performance.now()/1000<toastUntil?toast:'');hudFade('play-toast',grab?remaining:toastUntil*1000-performance.now());
+ hudText('play-toast',grab?(remaining>0?(tool===0&&grab.body.prop==null?(controller.active?'Hold Y and pull away. D-pad moves the limb.':'Hold Y and pull away. Wheel moves it.'):'Wheel moves. Q/E rotates.'):''):performance.now()/1000<toastUntil?toast:'');hudFade('play-toast',grab?remaining:toastUntil*1000-performance.now());
 };

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.53.0
+
+Xbox-style controller play, controller menus and mapping for unrecognized layouts.
+
 ## 0.52.0
 
 Grab a limb or head and hold Y to brace its parent, then draw the limb outward to pull it free.
