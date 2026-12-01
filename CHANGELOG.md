@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.54.0
+
+WebGPU draws interface geometry, SDF text, thumbnails, focus, graphs and aiming marks. Controller navigation includes Toybox text entry, settings sliders and profiler controls. Clear the aiming area. Tool names and action hints briefly appear in the lower right. Show reload and utility levels only when relevant.
+
 ## 0.53.0
 
 Xbox-style controller play, controller menus and mapping for unrecognized layouts.

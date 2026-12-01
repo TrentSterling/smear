@@ -36,7 +36,7 @@ function toyButton(item,recent=false){
  if(recent)b.dataset.recent=title;
  else{b.dataset.group=category;for(const [k,v] of Object.entries(attributes)){if(k==='id')b.id=v;else b.dataset[k]=v;}}
  const image=thumbnail(item);
- if(image>=0){const thumb=document.createElement('i');thumb.className='toy-thumb';thumb.setAttribute('aria-hidden','true');
+ if(image>=0){const thumb=document.createElement('i');thumb.className='toy-thumb';thumb.dataset.tile=image;thumb.setAttribute('aria-hidden','true');
  thumb.style.backgroundPosition=(image%6*20)+'% '+(Math.floor(image/6)*25)+'%';b.append(thumb);}
  const strong=document.createElement('strong');strong.textContent=title;b.append(strong);
  if(!recent){const span=document.createElement('span');span.textContent=category==='demos'?(demoTitles[activeMachineDemo]===title?'Replay this setup. Keep stains.':description.replace('Replaces the room.','Replaces setup and clears stains.')):description;b.append(span);}
@@ -73,7 +73,7 @@ function selectDemo(name){
  const replay=$('play-replay');if(replay){replay.hidden=!name;if(name)replay.textContent='Replay '+demoTitles[name]+' (keep stains)';}
 }
 function restoreFromMenu(){
- if(!selected){closeToybox();if(paused||fpsControl.phase==='menu')freeCursor();notify('Hold right mouse on a buddy, then press R to restore it.',12);return;}
+ if(!selected){closeToybox();if(paused||fpsControl.phase==='menu')freeCursor();notify(controller.active?'Hold LT on a buddy, release, then press D-pad left with Grab equipped.':'Hold right mouse on a buddy, then press R to restore it.',12);return;}
  closeToybox(false);beginBuddyPlacement(true);
 }
 function buildJunkDemo(name){const mode=['crusher','glass','pinball'].indexOf(name);if(mode<0)return;releaseGrab(false);resetToolTransient();selectedProp=null;demo=null;computeAccumulator=0;simTime=0;selected=null;compute.junkDemo(mode,name===activeMachineDemo);selectDemo(name);
@@ -83,9 +83,10 @@ function buildDeathMachine(){const replay=activeMachineDemo==='accident';selectD
 function runDeathMachine(){compute.runContraption();closeToybox();notify('Machines running.');}
 function updateUtilityHUD(){}
 function openToybox(category){if(typeof category==='string')toyCategory=category;if(!compute?.ready)return;if(guideStep==='toys')setGuideStep('done');panel=null;runtimeProfiler.show(false);toybox.hidden=false;pauseControls();fpsControl.phase='menu';$('toy-search').value='';filterToys();const sheet=toybox.querySelector('section');sheet.tabIndex=-1;sheet.style.outline='none';sheet.scrollTop=0;if(layoutStudy&&typeof category==='string')toybox.querySelector('[data-section='+category+']')?.scrollIntoView({block:'start'});sheet.focus({preventScroll:true});syncControlMenu();}
-function closeToybox(resume=true){toybox.hidden=true;document.activeElement?.blur();if(resume){if(fpsControl.mode==='fps'&&!fpsControl.inspection)freeCursor();else{paused=false;fpsControl.phase='playing';syncControlMenu();}}else syncControlMenu();}
-function filterToys(){const q=$('toy-search').value.toLowerCase().trim();renderToyItems(q);for(const b of toybox.querySelectorAll('[data-category]'))b.setAttribute('aria-pressed',String(b.dataset.category===toyCategory&&!q));$('toy-search').placeholder='Search all toys and actions';toybox.querySelector('.toy-hint').textContent=({tools:'Select a tool. Left mouse uses it. Right mouse holds a limb. Scroll to switch tools.',props:'Click to place · Q/E to turn · Esc to cancel',demos:'Replay the active demo to keep stains. A different demo replaces the room and clears stains.',room:'B or Esc returns to the room with your mouse free.'})[toyCategory];}
-function beginToyPlacement(kind){closeToybox(false);releaseGrab(false);resetToolTransient();demo=null;compute.beginToy(kind);beginPlacementControls();notify('Place '+toyNames[kind]+' · Click to place · Shift-click to repeat · Q/E turn · Esc cancel',60);}
+function closeToybox(resume=true){toybox.hidden=true;padKeys.hidden=true;document.activeElement?.blur();if(resume){if(fpsControl.mode==='fps'&&!fpsControl.inspection)freeCursor();else{paused=false;fpsControl.phase='playing';syncControlMenu();}}else syncControlMenu();}
+function filterToys(){const q=$('toy-search').value.toLowerCase().trim();renderToyItems(q);for(const b of toybox.querySelectorAll('[data-category]'))b.setAttribute('aria-pressed',String(b.dataset.category===toyCategory&&!q));$('toy-search').placeholder='Search all toys and actions';toybox.querySelector('.toy-hint').textContent=({tools:'Select a tool. Left mouse uses it. Right mouse holds a limb. Scroll to switch tools.',props:'Click to place · Q/E to turn · Esc to cancel',demos:'Replay the active demo to keep stains. A different demo replaces the room and clears stains.',room:'B or Esc returns to the room with your mouse free.'})[toyCategory];if(controller.active)$('toy-search').placeholder='Search toys (A opens keyboard)';
+ if(controller.active)toybox.querySelector('.toy-hint').textContent='D-pad or stick to browse. LB / RB steps through items. A selects. B returns.';}
+function beginToyPlacement(kind){closeToybox(false);releaseGrab(false);resetToolTransient();demo=null;compute.beginToy(kind);beginPlacementControls();if(controller.active){notify('RT places. Hold Y + RT to repeat. LB / RB turn. B cancels.',60);return;}notify('Place '+toyNames[kind]+' · Click to place · Shift-click to repeat · Q/E turn · Esc cancel',60);}
 async function removeSelectedToy(){releaseGrab(false);resetToolTransient();const removed=await compute.removeToy(selectedProp??-1);if(removed){selectedProp=null;notify('Prop removed.');}else notify('Select a prop with Grab, then press Delete.');}
 $('toy-search').oninput=filterToys;$('toy-close').onclick=()=>closeToybox();
 const toyStyle=document.createElement('style');toyStyle.textContent=`
@@ -106,7 +107,9 @@ toyStyle.textContent+=`
 #toy-items button{box-sizing:border-box;display:flex;align-items:stretch;flex-direction:column;gap:4px;min-height:0;padding:6px 8px 10px;background:#203231;border:1px solid #405553}
 #toy-items button:hover,#toy-items button:focus-visible{border-color:#dfbd70;background:#2d423e}
 #toy-items strong{font-size:17px;margin:0}#toy-items span{font-size:14px;line-height:1.3}
-.toy-thumb{display:block;width:100%;aspect-ratio:160/88;background-image:url(data:image/webp;base64,__TOY_ATLAS__);background-size:600% 500%;background-repeat:no-repeat}
+.toy-thumb{display:block;width:100%;aspect-ratio:160/88;background:#263a39}
 #toy-items button[data-recent]{flex-direction:row;align-items:center;padding:4px}#toy-items [data-recent] .toy-thumb{width:48px;flex-shrink:0}
 @media(max-width:550px){#toybox section{padding:0 10px 10px}#toy-items{grid-template-columns:repeat(2,minmax(0,1fr))}#toybox nav button{flex:1;padding:10px 3px}}
 `;
+
+toyStyle.textContent+=' #pad-keys:not([hidden]){display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:6px 0}#pad-keys button{text-align:center;padding:5px}';
